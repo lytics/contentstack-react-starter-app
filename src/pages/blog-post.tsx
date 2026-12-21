@@ -11,6 +11,9 @@ import { useLivePreviewCtx } from "../context/live-preview-context-provider";
 import { BlogPostRes, Page } from "../typescript/pages";
 import { EntryProps } from "../typescript/components";
 
+// Live Preview field tags are { "data-cslp": path }: set that one attribute instead of spreading the object.
+const cslp = (tag: unknown) => (tag as { "data-cslp"?: string } | undefined)?.["data-cslp"];
+
 export default function BlogPost({entry}:{entry:({page, blogPost}:EntryProps)=> void}) {
   const lpTs = useLivePreviewCtx();
   const { blogId } = useParams();
@@ -58,16 +61,16 @@ export default function BlogPost({entry}:{entry:({page, blogPost}:EntryProps)=> 
       <div className='blog-container'>
         <article className='blog-detail'>
           {post.title ? (
-            <h2 {...(post.$?.title as {})}>{post.title}</h2>
+            <h2 data-cslp={cslp(post.$?.title)}>{post.title}</h2>
           ) : (
             <h2>
               <Skeleton />
             </h2>
           )}
           {post.date ? (
-            <p {...(post.$?.date as {})}>
+            <p data-cslp={cslp(post.$?.date)}>
               {moment(post.date).format("ddd, MMM D YYYY")},{" "}
-              <strong {...(post.author[0].$?.title as {})}>
+              <strong data-cslp={cslp(post.author[0].$?.title)}>
                 {post.author[0].title}
               </strong>
             </p>
@@ -77,7 +80,7 @@ export default function BlogPost({entry}:{entry:({page, blogPost}:EntryProps)=> 
             </p>
           )}
           {post.body ? (
-            <div {...(post.$?.body as {})}>{parse(post.body)}</div>
+            <div data-cslp={cslp(post.$?.body)}>{parse(post.body)}</div>
           ) : (
             <Skeleton height={800} width={600} />
           )}
@@ -85,7 +88,7 @@ export default function BlogPost({entry}:{entry:({page, blogPost}:EntryProps)=> 
         <div className='blog-column-right'>
           <div className='related-post'>
             {Object.keys(banner).length && banner.page_components[2].widget ? (
-              <h2 {...(banner?.page_components[2].widget.$?.title_h2 as {})}>
+              <h2 data-cslp={cslp(banner?.page_components[2].widget.$?.title_h2)}>
                 {banner?.page_components[2].widget.title_h2}
               </h2>
             ) : (
